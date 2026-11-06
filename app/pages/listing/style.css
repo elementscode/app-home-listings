@@ -21,49 +21,20 @@
 
 .gallery-main {
   position: relative;
-  width: 100%;
-  height: clamp(16rem, 52vw, 36rem);
+  min-height: clamp(16rem, 52vw, 36rem);
   border-radius: var(--radius-xl);
-  overflow: hidden;
   background: var(--bg-muted);
 }
 
-.gallery-main img {
+.gallery-carousel {
+  border-radius: inherit;
+}
+
+.gallery-carousel img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: clamp(16rem, 52vw, 36rem);
   object-fit: cover;
-}
-
-.gallery-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-full);
-  background: color-mix(in oklab, var(--neutral-50) 90%, transparent);
-  color: var(--neutral-900);
-  box-shadow: var(--shadow-md);
-}
-
-.gallery-nav:hover {
-  background: var(--neutral-50);
-}
-
-.gallery-nav svg {
-  display: block;
-  margin: auto;
-}
-
-.gallery-nav.is-prev {
-  left: var(--space-4);
-}
-
-.gallery-nav.is-next {
-  right: var(--space-4);
 }
 
 .gallery-count {
@@ -223,10 +194,6 @@
 .open-house-cal strong {
   font-size: var(--text-xl);
   font-variant-numeric: lining-nums;
-}
-
-.details-table {
-  width: 100%;
 }
 
 .details-table th {

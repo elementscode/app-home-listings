@@ -7,12 +7,13 @@ import { toggleFavorite } from "#app/shared/services/favorites";
 import { sendInquiry, InquiryForm, InquiryKind } from "#app/shared/services/inquiries";
 import { Button } from "@elements/ui/button";
 import { Badge } from "@elements/ui/badge";
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@elements/ui/carousel";
 import { Alert } from "@elements/ui/alert";
 import { Icon } from "@elements/ui/icon";
 import { Card, CardContent } from "@elements/ui/card";
 import { Avatar } from "@elements/ui/avatar";
 import { Toggle } from "@elements/ui/toggle";
-import { ToggleGroup, ToggleGroupItem } from "@elements/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem, type ChangeDetails } from "@elements/ui/toggle-group";
 import { Field, FieldLabel } from "@elements/ui/field";
 import { Input } from "@elements/ui/input";
 import { Textarea } from "@elements/ui/textarea";
@@ -95,10 +96,6 @@ function dayOfMonth(d: Date): string {
   return new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, day: "numeric" }).format(new Date(d));
 }
 
-function step(gallery: Gallery, count: number, by: number) {
-  gallery.index = (gallery.index + by + count) % count;
-}
-
 function newInquiry(listingId: string, kind: InquiryKind): InquiryForm {
   return {
     listingId,
@@ -111,7 +108,7 @@ function newInquiry(listingId: string, kind: InquiryKind): InquiryForm {
   };
 }
 
-function onKindChange(inquiry: Inquiry, kind: string, details: { cancel(): void }) {
+function onKindChange(inquiry: Inquiry, kind: string, details: ChangeDetails) {
   if (kind !== "question" && kind !== "showing") {
     details.cancel();
     return;
@@ -156,7 +153,7 @@ function onAnother(inquiry: Inquiry) {
   inquiry.sentTo = "";
 }
 
-function onFavorite(fav: Fav, listingId: string, details: { cancel(): void }) {
+function onFavorite(fav: Fav, listingId: string, details: ChangeDetails) {
   if (!session.isLoggedIn()) {
     details.cancel();
     redirect(`/signin?next=${encodeURIComponent(location.pathname)}`);
@@ -199,34 +196,29 @@ function onFavorite(fav: Fav, listingId: string, details: { cancel(): void }) {
 
         <div class="stack gallery">
           <div class="gallery-main">
-            <img e:if={photos.length > 0}
-                 src={photoUrl(photos[gallery.index])}
-                 alt={`${listing.address}, photo ${gallery.index + 1} of ${photos.length}`}
-                 width="1200"
-                 height="800">
+            <Carousel e:if={photos.length > 0}
+                      label="Photos"
+                      index={gallery.index}
+                      opts={{ loop: true }}
+                      class="gallery-carousel">
+              <CarouselContent>
+                <CarouselItem e:for={[i, p] of photos.entries()}>
+                  <img src={photoUrl(p)}
+                       alt={`${listing.address}, photo ${i + 1} of ${photos.length}`}
+                       loading={i === 0 ? "eager" : "lazy"}
+                       width="1200"
+                       height="800">
+                </CarouselItem>
+              </CarouselContent>
+              <CarouselPrevious e:if={photos.length > 1} label="Previous photo" />
+              <CarouselNext e:if={photos.length > 1} label="Next photo" />
+            </Carousel>
 
             <div class="cluster is-sm gallery-badges">
               <Badge e:if={isNew(listing)} variant="accent">New</Badge>
               <Badge e:if={listing.status === "pending"} variant="warning" dot>Pending</Badge>
               <Badge e:if={listing.status === "sold"} variant="danger" dot>Sold</Badge>
             </div>
-
-            <button e:if={photos.length > 1}
-                    class="gallery-nav is-prev"
-                    aria-label="Previous photo"
-                    onclick={() => step(gallery, photos.length, -1)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-            <button e:if={photos.length > 1}
-                    class="gallery-nav is-next"
-                    aria-label="Next photo"
-                    onclick={() => step(gallery, photos.length, 1)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
 
             <span e:if={photos.length > 0} class="gallery-count">{gallery.index + 1} / {photos.length}</span>
           </div>
@@ -380,28 +372,28 @@ function onFavorite(fav: Fav, listingId: string, details: { cancel(): void }) {
                   <Alert e:if={inquiry.error} variant="danger" description={inquiry.error} />
 
                   <Field label="Name" error={inquiry.errors.name?.[0] ?? ""}>
-                    <Input name="name" value={inquiry.form.name} attrs={{ id: "i-name", autocomplete: "name" }} />
+                    <Input name="name" value={inquiry.form.name} attrs={{ autocomplete: "name" }} />
                   </Field>
 
                   <Field label="Email" error={inquiry.errors.email?.[0] ?? ""}>
                     <Input name="email"
                            type="email"
                            value={inquiry.form.email}
-                           attrs={{ id: "i-email", autocomplete: "email", autocapitalize: "none", spellcheck: "false" }} />
+                           attrs={{ autocomplete: "email", autocapitalize: "none", spellcheck: "false" }} />
                   </Field>
 
                   <Field reserveError={false}>
                     <FieldLabel>Phone <span class="hint">(optional)</span></FieldLabel>
-                    <Input name="phone" type="tel" value={inquiry.form.phone} attrs={{ id: "i-phone", autocomplete: "tel" }} />
+                    <Input name="phone" type="tel" value={inquiry.form.phone} attrs={{ autocomplete: "tel" }} />
                   </Field>
 
                   <Field e:if={inquiry.form.kind === "showing"} label="When works for you?" reserveError={false}>
-                    <Input value={inquiry.form.preferredTime} placeholder="Saturday morning, weekday evenings" attrs={{ id: "i-when" }} />
+                    <Input value={inquiry.form.preferredTime} placeholder="Saturday morning, weekday evenings" />
                   </Field>
 
                   <Field label={inquiry.form.kind === "showing" ? "Anything to add?" : "Your question"} error={inquiry.errors.message?.[0] ?? ""}>
                     <Textarea value={inquiry.form.message}
-                              attrs={{ id: "i-message" }}
+                             
                               placeholder={inquiry.form.kind === "showing" ? "Who's coming, what you'd like to see" : `Ask ${agent.name.split(" ")[0]} about taxes, offers, the neighborhood`} />
                   </Field>
 
