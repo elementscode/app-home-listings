@@ -5,6 +5,8 @@ import { Layout } from "#app/shared/templates/layout";
 import { ListingTile, Favorites } from "#app/shared/templates/listing-tile";
 import { SavedSearch, deleteSavedSearch } from "#app/shared/services/favorites";
 import { ListingCard, filtersFromCriteria, filtersToQuery, searchResults } from "#app/shared/services/catalog";
+import { Button } from "@elements/ui/button";
+import { Empty, EmptyContent } from "@elements/ui/empty";
 
 interface Searches {
   items: SavedSearch[];
@@ -50,17 +52,21 @@ function onDelete(searches: Searches, s: SavedSearch) {
                 <span class="saved-search-count">{searchResults(listings, filtersFromCriteria(s)).length} homes for sale now</span>
               </div>
               <div class="row is-sm">
-                <a class="button is-sm" href={"/" + filtersToQuery(filtersFromCriteria(s))}>See homes</a>
-                <button class="is-sm is-ghost" aria-label={`Delete saved search ${s.name}`} onclick={() => onDelete(saved, s)}>Delete</button>
+                <Button size="sm" href={"/" + filtersToQuery(filtersFromCriteria(s))}>See homes</Button>
+                <Button size="sm" variant="ghost" attrs={{ "aria-label": `Delete saved search ${s.name}` }} onclick={() => onDelete(saved, s)}>Delete</Button>
               </div>
             </div>
           </div>
 
-          <div e:else class="saved-empty stack is-sm">
-            <h3>No saved searches</h3>
-            <p class="hint">Set your filters on the search page and choose Save search.</p>
-            <div><a class="button" href="/">Search homes</a></div>
-          </div>
+          <Empty e:else
+                 variant="outline"
+                 level={3}
+                 title="No saved searches"
+                 description="Set your filters on the search page and choose Save search.">
+            <EmptyContent>
+              <Button href="/">Search homes</Button>
+            </EmptyContent>
+          </Empty>
         </section>
 
         <section class="stack is-lg">
@@ -70,11 +76,15 @@ function onDelete(searches: Searches, s: SavedSearch) {
             <ListingTile e:for={l of favoriteHomes(listings, favs)} listing={l} {favs} />
           </div>
 
-          <div e:else class="saved-empty stack is-sm">
-            <h3>No saved homes yet</h3>
-            <p class="hint">Tap the heart on any listing to keep it here. Status changes show up live.</p>
-            <div><a class="button" href="/">Browse homes</a></div>
-          </div>
+          <Empty e:else
+                 variant="outline"
+                 level={3}
+                 title="No saved homes yet"
+                 description="Tap the heart on any listing to keep it here. Status changes show up live.">
+            <EmptyContent>
+              <Button href="/">Browse homes</Button>
+            </EmptyContent>
+          </Empty>
         </section>
       </div>
     </Layout>

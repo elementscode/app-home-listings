@@ -2,6 +2,10 @@ import "./style.css";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 import { Layout } from "#app/shared/templates/layout";
 import { signup, MIN_PASSWORD } from "#app/shared/services/auth";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
+import { Field } from "@elements/ui/field";
+import { Input } from "@elements/ui/input";
 
 interface SignupForm {
   name: string;
@@ -39,38 +43,29 @@ function onSubmit(form: SignupForm, next: string) {
             <p class="hint">Save homes you like and get an email when a new listing matches your search.</p>
           </div>
 
-          <p e:if={form.error} class="error" role="alert">{form.error}</p>
+          <Alert e:if={form.error} variant="danger" description={form.error} />
 
-          <div class="field">
-            <label for="name">Name</label>
-            <input id="name" name="name" value={form.name} autocomplete="name" required>
-          </div>
+          <Field label="Name" reserveError={false}>
+            <Input name="name" value={form.name} required attrs={{ id: "name", autocomplete: "name" }} />
+          </Field>
 
-          <div class="field">
-            <label for="email">Email</label>
-            <input id="email"
-                   name="email"
+          <Field label="Email" reserveError={false}>
+            <Input name="email"
                    type="email"
                    value={form.email}
-                   autocomplete="email"
-                   autocapitalize="none"
-                   spellcheck={false}
-                   required>
-          </div>
+                   required
+                   attrs={{ id: "email", autocomplete: "email", autocapitalize: "none", spellcheck: "false" }} />
+          </Field>
 
-          <div class="field">
-            <label for="password">Password</label>
-            <input id="password"
-                   name="password"
+          <Field label="Password" description={`At least ${MIN_PASSWORD} characters.`}>
+            <Input name="password"
                    type="password"
                    value={form.password}
-                   autocomplete="new-password"
-                   minlength={MIN_PASSWORD}
-                   required>
-            <p class="hint">At least {MIN_PASSWORD} characters.</p>
-          </div>
+                   required
+                   attrs={{ id: "password", autocomplete: "new-password", minlength: MIN_PASSWORD }} />
+          </Field>
 
-          <button type="submit" class="is-primary is-block" disabled={form.busy}>{form.busy ? "Creating…" : "Create account"}</button>
+          <Button type="submit" variant="primary" block loading={form.busy}>Create account</Button>
 
           <p class="hint">Have an account? <a href={next ? `/signin?next=${encodeURIComponent(next)}` : "/signin"}>Sign in</a></p>
         </form>
