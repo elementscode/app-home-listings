@@ -6,7 +6,7 @@ import { ListingTile, Favorites } from "#app/shared/templates/listing-tile";
 import { saveSearch } from "#app/shared/services/favorites";
 import { Field } from "@elements/ui/field";
 import { NativeSelect } from "@elements/ui/native-select";
-import { ToggleGroup, ToggleGroupItem } from "@elements/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem, type ChangeDetails } from "@elements/ui/toggle-group";
 import { Button } from "@elements/ui/button";
 import { Badge } from "@elements/ui/badge";
 import { Alert } from "@elements/ui/alert";
@@ -35,7 +35,7 @@ function onFiltersChange(filters: Filters, save: SaveState) {
   save.error = "";
 }
 
-function onShow(filters: Filters, save: SaveState, show: string, details: { cancel(): void }) {
+function onShow(filters: Filters, save: SaveState, show: string, details: ChangeDetails) {
   if (show !== "sale" && show !== "sold") {
     details.cancel();
     return;
@@ -99,21 +99,21 @@ function heading(count: number, filters: Filters): string {
 
           <form class="search-filters" onchange={() => onFiltersChange(filters, save)}>
             <Field label="Min price" reserveError={false}>
-              <NativeSelect value={filters.minPrice} block size="sm" attrs={{ id: "f-min" }}>
+              <NativeSelect value={filters.minPrice} block size="sm">
                 <option value="">No min</option>
                 <option e:for={p of PRICE_STEPS} value={String(p)}>{shortMoney(p)}</option>
               </NativeSelect>
             </Field>
 
             <Field label="Max price" reserveError={false}>
-              <NativeSelect value={filters.maxPrice} block size="sm" attrs={{ id: "f-max" }}>
+              <NativeSelect value={filters.maxPrice} block size="sm">
                 <option value="">No max</option>
                 <option e:for={p of PRICE_STEPS} value={String(p)}>{shortMoney(p)}</option>
               </NativeSelect>
             </Field>
 
             <Field label="Beds" reserveError={false}>
-              <NativeSelect value={filters.beds} block size="sm" attrs={{ id: "f-beds" }}>
+              <NativeSelect value={filters.beds} block size="sm">
                 <option value="">Any</option>
                 <option value="1">1+</option>
                 <option value="2">2+</option>
@@ -124,7 +124,7 @@ function heading(count: number, filters: Filters): string {
             </Field>
 
             <Field label="Baths" reserveError={false}>
-              <NativeSelect value={filters.baths} block size="sm" attrs={{ id: "f-baths" }}>
+              <NativeSelect value={filters.baths} block size="sm">
                 <option value="">Any</option>
                 <option value="1">1+</option>
                 <option value="1.5">1.5+</option>
@@ -134,15 +134,15 @@ function heading(count: number, filters: Filters): string {
               </NativeSelect>
             </Field>
 
-            <Field label="Home type" reserveError={false}>
-              <NativeSelect value={filters.type} block size="sm" attrs={{ id: "f-type" }}>
+            <Field label="Home type" reserveError={false} class="is-wide">
+              <NativeSelect value={filters.type} block size="sm">
                 <option value="">All types</option>
                 <option e:for={t of PROPERTY_TYPES} value={t.value}>{t.label}</option>
               </NativeSelect>
             </Field>
 
-            <Field label="Neighborhood" reserveError={false}>
-              <NativeSelect value={filters.hood} block size="sm" attrs={{ id: "f-hood" }}>
+            <Field label="Neighborhood" reserveError={false} class="is-wide">
+              <NativeSelect value={filters.hood} block size="sm">
                 <option value="">All neighborhoods</option>
                 <option e:for={n of NEIGHBORHOODS} value={n}>{n}</option>
               </NativeSelect>
