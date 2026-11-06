@@ -8,7 +8,7 @@ import { timeAgo, dayLabel, timeLabel } from "#app/shared/services/catalog";
 import { Badge } from "@elements/ui/badge";
 import { Button } from "@elements/ui/button";
 import { Empty } from "@elements/ui/empty";
-import { ToggleGroup, ToggleGroupItem } from "@elements/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem, type ChangeDetails } from "@elements/ui/toggle-group";
 
 type Show = "all" | "unread" | "showing";
 
@@ -22,7 +22,7 @@ function visible(inbox: LiveView<Inquiry>, show: Show): Inquiry[] {
     .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
 }
 
-function onShow(state: InboxState, show: string, details: { cancel(): void }) {
+function onShow(state: InboxState, show: string, details: ChangeDetails) {
   if (show !== "all" && show !== "unread" && show !== "showing") {
     details.cancel();
   }
@@ -77,7 +77,7 @@ function replyLink(i: Inquiry): string {
               <div class="cluster inbox-from">
                 <strong>{i.name}</strong>
                 <Badge e:if={i.kind === "showing"} variant="accent">Showing request</Badge>
-                <Badge e:else variant="secondary">Question</Badge>
+                <Badge e:else variant="neutral">Question</Badge>
               </div>
               <div class="inbox-meta">
                 About <a href={`/listings/${i.listingId}`}>{i.listingAddress}</a> · {i.email}{i.phone ? ` · ${i.phone}` : ""}
