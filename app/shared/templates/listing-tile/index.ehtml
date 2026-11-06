@@ -2,6 +2,7 @@ import "./style.css";
 import { LifecycleEvent, session, redirect } from "@elements/app";
 import { photoUrl } from "#app/shared/services/assets";
 import { toggleFavorite } from "#app/shared/services/favorites";
+import { Badge } from "@elements/ui/badge";
 import {
   ListingCard,
   money,
@@ -65,9 +66,9 @@ function onArrive(e: LifecycleEvent) {
              height="400">
 
         <div class="cluster tile-badges">
-          <span e:if={isNew(listing)} class="pill is-accent">New</span>
-          <span e:if={listing.status === "pending"} class="pill is-warning"><span class="pill-dot"></span>Pending</span>
-          <span e:if={listing.status === "sold"} class="pill is-danger"><span class="pill-dot"></span>Sold</span>
+          <Badge e:if={isNew(listing)} variant="accent">New</Badge>
+          <Badge e:if={listing.status === "pending"} variant="warning" dot>Pending</Badge>
+          <Badge e:if={listing.status === "sold"} variant="danger" dot>Sold</Badge>
         </div>
       </div>
 

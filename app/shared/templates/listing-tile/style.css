@@ -102,13 +102,13 @@
   padding: 0;
   border-radius: var(--radius-full);
   border: none;
-  background: color-mix(in oklab, #ffffff 90%, transparent);
+  background: color-mix(in oklab, var(--neutral-50) 90%, transparent);
   color: var(--neutral-800);
   box-shadow: var(--shadow-sm);
 }
 
 .tile-fav:hover {
-  background: #ffffff;
+  background: var(--neutral-50);
   color: var(--brand-600);
 }
 
