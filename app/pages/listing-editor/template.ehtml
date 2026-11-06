@@ -161,69 +161,69 @@ function fieldError(editor: Editor, key: keyof ListingForm): string {
             <Alert e:if={editor.error} variant="danger" description={editor.error} class="is-full" />
 
             <Field label="Street address" error={fieldError(editor, "address")} class="is-full">
-              <Input value={editor.form.address} placeholder="14 Cobble Row" attrs={{ id: "e-address" }} />
+              <Input value={editor.form.address} placeholder="14 Cobble Row" />
             </Field>
 
             <Field label="Neighborhood" error={fieldError(editor, "neighborhood")}>
-              <NativeSelect value={editor.form.neighborhood} block attrs={{ id: "e-hood" }}>
+              <NativeSelect value={editor.form.neighborhood} block>
                 <option value="">Choose one</option>
                 <option e:for={n of NEIGHBORHOODS} value={n}>{n}</option>
               </NativeSelect>
             </Field>
 
             <Field label="Home type">
-              <NativeSelect value={editor.form.propertyType} block attrs={{ id: "e-type" }}>
+              <NativeSelect value={editor.form.propertyType} block>
                 <option e:for={t of PROPERTY_TYPES} value={t.value}>{t.label}</option>
               </NativeSelect>
             </Field>
 
             <Field label="Asking price ($)" error={fieldError(editor, "price")}>
-              <Input value={editor.form.price} placeholder="650000" attrs={{ id: "e-price", inputmode: "numeric" }} />
+              <Input value={editor.form.price} placeholder="650000" attrs={{ inputmode: "numeric" }} />
             </Field>
 
             <Field label="Status">
-              <NativeSelect value={editor.form.status} block attrs={{ id: "e-status" }}>
+              <NativeSelect value={editor.form.status} block>
                 <option e:for={s of STATUSES} value={s.value}>{s.label}</option>
               </NativeSelect>
             </Field>
 
             <Field label="Bedrooms" error={fieldError(editor, "beds")}>
-              <Input value={editor.form.beds} attrs={{ id: "e-beds", inputmode: "numeric" }} />
+              <Input value={editor.form.beds} attrs={{ inputmode: "numeric" }} />
             </Field>
 
             <Field label="Bathrooms" error={fieldError(editor, "baths")}>
-              <Input value={editor.form.baths} placeholder="2.5" attrs={{ id: "e-baths", inputmode: "decimal" }} />
+              <Input value={editor.form.baths} placeholder="2.5" attrs={{ inputmode: "decimal" }} />
             </Field>
 
             <Field label="Square feet" error={fieldError(editor, "sqft")}>
-              <Input value={editor.form.sqft} attrs={{ id: "e-sqft", inputmode: "numeric" }} />
+              <Input value={editor.form.sqft} attrs={{ inputmode: "numeric" }} />
             </Field>
 
             <Field error={fieldError(editor, "lotSqft")}>
               <FieldLabel>Lot (sq ft) <span class="hint">optional</span></FieldLabel>
-              <Input value={editor.form.lotSqft} attrs={{ id: "e-lot", inputmode: "numeric" }} />
+              <Input value={editor.form.lotSqft} attrs={{ inputmode: "numeric" }} />
             </Field>
 
             <Field error={fieldError(editor, "yearBuilt")}>
               <FieldLabel>Year built <span class="hint">optional</span></FieldLabel>
-              <Input value={editor.form.yearBuilt} attrs={{ id: "e-year", inputmode: "numeric" }} />
+              <Input value={editor.form.yearBuilt} attrs={{ inputmode: "numeric" }} />
             </Field>
 
             <Field label="Headline" class="is-full" reserveError={false}>
               <Input value={editor.form.headline}
                      placeholder="Brick row house on Old Town's quietest block"
-                     attrs={{ id: "e-headline", maxlength: 90 }} />
+                     attrs={{ maxlength: 90 }} />
             </Field>
 
             <Field label="Description" class="is-full" reserveError={false}>
-              <Textarea value={editor.form.description} rows={6} attrs={{ id: "e-description" }} />
+              <Textarea value={editor.form.description} rows={6} />
             </Field>
 
             <Field e:if={!listingId} label="Photos" error={fieldError(editor, "photos")} class="is-full">
               <Input type="file"
                      multiple
                      files={editor.form.photos}
-                     attrs={{ id: "e-photos", accept: "image/jpeg,image/png,image/webp,image/gif" }} />
+                     attrs={{ accept: "image/jpeg,image/png,image/webp,image/gif" }} />
               <FieldDescription>The first photo is the cover. Up to 8 MB each.</FieldDescription>
             </Field>
 
@@ -279,13 +279,13 @@ function fieldError(editor: Editor, key: keyof ListingForm): string {
 
                 <form class="editor-oh-form" onsubmit={() => onAddOpenHouse(oh, listingId)}>
                   <Field label="Date" reserveError={false} class="editor-oh-day">
-                    <DatePicker value={oh.day} required block size="sm" attrs={{ id: "oh-day" }} />
+                    <DatePicker value={oh.day} required block size="sm" />
                   </Field>
                   <Field label="Starts" reserveError={false}>
-                    <TimePicker value={oh.start} required block size="sm" attrs={{ id: "oh-start" }} />
+                    <TimePicker value={oh.start} required block size="sm" />
                   </Field>
                   <Field label="Ends" reserveError={false}>
-                    <TimePicker value={oh.end} required block size="sm" attrs={{ id: "oh-end" }} />
+                    <TimePicker value={oh.end} required block size="sm" />
                   </Field>
                   <Alert e:if={oh.error} variant="danger" description={oh.error} class="editor-oh-wide" />
                   <Button type="submit" size="sm" class="editor-oh-wide">Add open house</Button>

@@ -57,7 +57,7 @@ function onUseAgent(form: SigninForm, email: string, next: string) {
                      type="email"
                      value={form.email}
                      required
-                     attrs={{ id: "email", autocomplete: "email", autocapitalize: "none", spellcheck: "false" }} />
+                     attrs={{ autocomplete: "email", autocapitalize: "none", spellcheck: "false" }} />
             </Field>
 
             <Field label="Password" reserveError={false}>
@@ -65,7 +65,7 @@ function onUseAgent(form: SigninForm, email: string, next: string) {
                      type="password"
                      value={form.password}
                      required
-                     attrs={{ id: "password", autocomplete: "current-password" }} />
+                     attrs={{ autocomplete: "current-password" }} />
             </Field>
 
             <Button type="submit" variant="primary" block loading={form.busy}>Sign in</Button>

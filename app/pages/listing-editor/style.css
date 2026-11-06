@@ -13,10 +13,6 @@
   max-width: 48rem;
 }
 
-.editor-form .field {
-  margin: 0;
-}
-
 .editor-form > .is-full {
   grid-column: 1 / -1;
 }
