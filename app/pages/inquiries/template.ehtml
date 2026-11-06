@@ -5,6 +5,10 @@ import { Layout } from "#app/shared/templates/layout";
 import { DeskNav } from "#app/shared/templates/desk-nav";
 import { Inquiry, markInquiryRead } from "#app/shared/services/inquiries";
 import { timeAgo, dayLabel, timeLabel } from "#app/shared/services/catalog";
+import { Badge } from "@elements/ui/badge";
+import { Button } from "@elements/ui/button";
+import { Empty } from "@elements/ui/empty";
+import { ToggleGroup, ToggleGroupItem } from "@elements/ui/toggle-group";
 
 type Show = "all" | "unread" | "showing";
 
@@ -16,6 +20,12 @@ function visible(inbox: LiveView<Inquiry>, show: Show): Inquiry[] {
   return inbox
     .filter((i) => (show === "unread" ? !i.readAt : show === "showing" ? i.kind === "showing" : true))
     .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
+}
+
+function onShow(state: InboxState, show: string, details: { cancel(): void }) {
+  if (show !== "all" && show !== "unread" && show !== "showing") {
+    details.cancel();
+  }
 }
 
 function onToggleRead(i: Inquiry) {
@@ -44,19 +54,20 @@ function replyLink(i: Inquiry): string {
             <p class="eyebrow">Agent desk</p>
             <h1 class="desk-title">Inquiries</h1>
           </div>
-          <span class="pill is-success">
-            <span class="pill-dot"></span>
-            New messages arrive live
-          </span>
+          <Badge variant="success" dot>New messages arrive live</Badge>
         </div>
 
         <DeskNav active="inquiries" unread={inbox.filter((i) => !i.readAt).length} />
 
-        <div class="row inbox-filters" role="group" aria-label="Filter">
-          <button class={["is-sm is-ghost", state.show === "all" && "is-active"]} aria-pressed={state.show === "all"} onclick={() => state.show = "all"}>All {inbox.length}</button>
-          <button class={["is-sm is-ghost", state.show === "unread" && "is-active"]} aria-pressed={state.show === "unread"} onclick={() => state.show = "unread"}>Unread {inbox.filter((i) => !i.readAt).length}</button>
-          <button class={["is-sm is-ghost", state.show === "showing" && "is-active"]} aria-pressed={state.show === "showing"} onclick={() => state.show = "showing"}>Showing requests</button>
-        </div>
+        <ToggleGroup value={state.show}
+                     label="Filter"
+                     size="sm"
+                     spacing={1}
+                     onValueChange={(v, details) => onShow(state, v, details)}>
+          <ToggleGroupItem value="all">All {inbox.length}</ToggleGroupItem>
+          <ToggleGroupItem value="unread">Unread {inbox.filter((i) => !i.readAt).length}</ToggleGroupItem>
+          <ToggleGroupItem value="showing">Showing requests</ToggleGroupItem>
+        </ToggleGroup>
 
         <div e:if={visible(inbox, state.show).length > 0} class="inbox-list">
           <article e:for={i of visible(inbox, state.show)} class={["inbox-item", !i.readAt && "is-unread"]}>
@@ -65,8 +76,8 @@ function replyLink(i: Inquiry): string {
             <div class="stack is-sm">
               <div class="cluster inbox-from">
                 <strong>{i.name}</strong>
-                <span e:if={i.kind === "showing"} class="pill is-accent">Showing request</span>
-                <span e:else class="pill">Question</span>
+                <Badge e:if={i.kind === "showing"} variant="accent">Showing request</Badge>
+                <Badge e:else variant="secondary">Question</Badge>
               </div>
               <div class="inbox-meta">
                 About <a href={`/listings/${i.listingId}`}>{i.listingAddress}</a> · {i.email}{i.phone ? ` · ${i.phone}` : ""}
@@ -74,8 +85,8 @@ function replyLink(i: Inquiry): string {
               <p e:if={i.preferredTime} class="inbox-meta"><strong>Preferred time:</strong> {i.preferredTime}</p>
               <p e:if={i.message} class="inbox-message">{i.message}</p>
               <div class="row inbox-actions">
-                <a class="button is-sm is-primary" href={replyLink(i)} onclick={() => !i.readAt && onToggleRead(i)}>Reply</a>
-                <button class="is-sm" onclick={() => onToggleRead(i)}>{i.readAt ? "Mark unread" : "Mark read"}</button>
+                <Button variant="primary" size="sm" href={replyLink(i)} onclick={() => !i.readAt && onToggleRead(i)}>Reply</Button>
+                <Button size="sm" onclick={() => onToggleRead(i)}>{i.readAt ? "Mark unread" : "Mark read"}</Button>
               </div>
             </div>
 
@@ -83,10 +94,11 @@ function replyLink(i: Inquiry): string {
           </article>
         </div>
 
-        <div e:else class="inbox-list inbox-empty stack is-sm">
-          <h3>{state.show === "all" ? "No inquiries yet" : "Nothing here"}</h3>
-          <p class="hint">Questions and showing requests from your listing pages land here the moment they are sent.</p>
-        </div>
+        <Empty e:else
+               variant="outline"
+               level={3}
+               title={state.show === "all" ? "No inquiries yet" : "Nothing here"}
+               description="Questions and showing requests from your listing pages land here the moment they are sent." />
       </div>
     </Layout>
   </body>
