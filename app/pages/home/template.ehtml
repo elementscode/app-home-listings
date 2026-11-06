@@ -4,6 +4,14 @@ import favicon from "#app/shared/assets/favicons/favicon.svg";
 import { Layout } from "#app/shared/templates/layout";
 import { ListingTile, Favorites } from "#app/shared/templates/listing-tile";
 import { saveSearch } from "#app/shared/services/favorites";
+import { Field } from "@elements/ui/field";
+import { NativeSelect } from "@elements/ui/native-select";
+import { ToggleGroup, ToggleGroupItem } from "@elements/ui/toggle-group";
+import { Button } from "@elements/ui/button";
+import { Badge } from "@elements/ui/badge";
+import { Alert } from "@elements/ui/alert";
+import { Empty, EmptyContent } from "@elements/ui/empty";
+import { toast } from "@elements/ui/toast";
 import {
   ListingCard,
   Filters,
@@ -27,7 +35,12 @@ function onFiltersChange(filters: Filters, save: SaveState) {
   save.error = "";
 }
 
-function onShow(filters: Filters, save: SaveState, show: "sale" | "sold") {
+function onShow(filters: Filters, save: SaveState, show: string, details: { cancel(): void }) {
+  if (show !== "sale" && show !== "sold") {
+    details.cancel();
+    return;
+  }
+
   filters.show = show;
   onFiltersChange(filters, save);
 }
@@ -48,6 +61,7 @@ function onSaveSearch(filters: Filters, save: SaveState) {
   try {
     saveSearch(filters);
     save.status = "saved";
+    toast.success("Search saved", { description: "We'll email you new matches." });
   } catch (err: any) {
     save.status = "idle";
     save.error = err.message;
@@ -84,61 +98,55 @@ function heading(count: number, filters: Filters): string {
           </div>
 
           <form class="search-filters" onchange={() => onFiltersChange(filters, save)}>
-            <div class="field">
-              <label for="f-min">Min price</label>
-              <select id="f-min" value={filters.minPrice}>
+            <Field label="Min price" reserveError={false}>
+              <NativeSelect value={filters.minPrice} block size="sm" attrs={{ id: "f-min" }}>
                 <option value="">No min</option>
                 <option e:for={p of PRICE_STEPS} value={String(p)}>{shortMoney(p)}</option>
-              </select>
-            </div>
+              </NativeSelect>
+            </Field>
 
-            <div class="field">
-              <label for="f-max">Max price</label>
-              <select id="f-max" value={filters.maxPrice}>
+            <Field label="Max price" reserveError={false}>
+              <NativeSelect value={filters.maxPrice} block size="sm" attrs={{ id: "f-max" }}>
                 <option value="">No max</option>
                 <option e:for={p of PRICE_STEPS} value={String(p)}>{shortMoney(p)}</option>
-              </select>
-            </div>
+              </NativeSelect>
+            </Field>
 
-            <div class="field">
-              <label for="f-beds">Beds</label>
-              <select id="f-beds" value={filters.beds}>
+            <Field label="Beds" reserveError={false}>
+              <NativeSelect value={filters.beds} block size="sm" attrs={{ id: "f-beds" }}>
                 <option value="">Any</option>
                 <option value="1">1+</option>
                 <option value="2">2+</option>
                 <option value="3">3+</option>
                 <option value="4">4+</option>
                 <option value="5">5+</option>
-              </select>
-            </div>
+              </NativeSelect>
+            </Field>
 
-            <div class="field">
-              <label for="f-baths">Baths</label>
-              <select id="f-baths" value={filters.baths}>
+            <Field label="Baths" reserveError={false}>
+              <NativeSelect value={filters.baths} block size="sm" attrs={{ id: "f-baths" }}>
                 <option value="">Any</option>
                 <option value="1">1+</option>
                 <option value="1.5">1.5+</option>
                 <option value="2">2+</option>
                 <option value="3">3+</option>
                 <option value="4">4+</option>
-              </select>
-            </div>
+              </NativeSelect>
+            </Field>
 
-            <div class="field">
-              <label for="f-type">Home type</label>
-              <select id="f-type" value={filters.type}>
+            <Field label="Home type" reserveError={false}>
+              <NativeSelect value={filters.type} block size="sm" attrs={{ id: "f-type" }}>
                 <option value="">All types</option>
                 <option e:for={t of PROPERTY_TYPES} value={t.value}>{t.label}</option>
-              </select>
-            </div>
+              </NativeSelect>
+            </Field>
 
-            <div class="field">
-              <label for="f-hood">Neighborhood</label>
-              <select id="f-hood" value={filters.hood}>
+            <Field label="Neighborhood" reserveError={false}>
+              <NativeSelect value={filters.hood} block size="sm" attrs={{ id: "f-hood" }}>
                 <option value="">All neighborhoods</option>
                 <option e:for={n of NEIGHBORHOODS} value={n}>{n}</option>
-              </select>
-            </div>
+              </NativeSelect>
+            </Field>
           </form>
         </div>
       </section>
@@ -147,50 +155,49 @@ function heading(count: number, filters: Filters): string {
         <div class="row search-bar">
           <div class="cluster is-md">
             <h2 class="search-count">{heading(searchResults(listings, filters).length, filters)}</h2>
-            <span class="pill is-success search-live" title="New listings and status changes appear here as agents make them">
-              <span class="pill-dot"></span>
-              Live
-            </span>
+            <Badge variant="success" dot class="search-live" attrs={{ title: "New listings and status changes appear here as agents make them" }}>Live</Badge>
           </div>
 
           <div class="cluster search-tools">
-            <div class="row search-show" role="group" aria-label="Show">
-              <button type="button"
-                      class={["is-sm", filters.show === "sale" && "is-active"]}
-                      aria-pressed={filters.show === "sale"}
-                      onclick={() => onShow(filters, save, "sale")}>For sale</button>
-              <button type="button"
-                      class={["is-sm", filters.show === "sold" && "is-active"]}
-                      aria-pressed={filters.show === "sold"}
-                      onclick={() => onShow(filters, save, "sold")}>Sold</button>
-            </div>
+            <ToggleGroup value={filters.show}
+                         label="Show"
+                         size="sm"
+                         variant="outline"
+                         spacing={0}
+                         onValueChange={(v, details) => onShow(filters, save, v, details)}>
+              <ToggleGroupItem value="sale">For sale</ToggleGroupItem>
+              <ToggleGroupItem value="sold">Sold</ToggleGroupItem>
+            </ToggleGroup>
 
-            <select class="is-sm" aria-label="Sort" value={filters.sort} onchange={() => onFiltersChange(filters, save)}>
+            <NativeSelect value={filters.sort} size="sm" attrs={{ "aria-label": "Sort" }} onchange={() => onFiltersChange(filters, save)}>
               <option value="newest">Newest</option>
               <option value="price-asc">Price, low to high</option>
               <option value="price-desc">Price, high to low</option>
-            </select>
+            </NativeSelect>
 
-            <span e:if={save.status === "saved"} class="search-saved" role="status">Saved. We'll email you new matches.</span>
-            <button e:else
-                    type="button"
-                    class="is-sm is-primary"
-                    disabled={save.status === "saving"}
-                    onclick={() => onSaveSearch(filters, save)}>Save search</button>
+            <Button variant="primary"
+                    size="sm"
+                    loading={save.status === "saving"}
+                    disabled={save.status === "saved"}
+                    onclick={() => onSaveSearch(filters, save)}>{save.status === "saved" ? "Search saved" : "Save search"}</Button>
           </div>
         </div>
 
-        <p e:if={save.error} class="error" role="alert">{save.error}</p>
+        <Alert e:if={save.error} variant="danger" description={save.error} class="search-error" />
 
         <div e:if={searchResults(listings, filters).length > 0} class="search-grid">
           <ListingTile e:for={l of searchResults(listings, filters)} listing={l} {favs} />
         </div>
 
-        <div e:else class="search-empty stack is-sm center">
-          <h3>No homes match those filters.</h3>
-          <p class="hint">Widen the price range or try another neighborhood.</p>
-          <button type="button" onclick={() => onReset(filters, save)}>Clear filters</button>
-        </div>
+        <Empty e:else
+               variant="outline"
+               level={3}
+               title="No homes match those filters."
+               description="Widen the price range or try another neighborhood.">
+          <EmptyContent>
+            <Button onclick={() => onReset(filters, save)}>Clear filters</Button>
+          </EmptyContent>
+        </Empty>
       </section>
     </Layout>
   </body>

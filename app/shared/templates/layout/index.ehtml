@@ -1,6 +1,8 @@
 import "./style.css";
 import { session } from "@elements/app";
 import { signout } from "#app/shared/services/auth";
+import { Button } from "@elements/ui/button";
+import { Toaster } from "@elements/ui/toast";
 
 <Layout (active: string = "")>
   <div class="app">
@@ -23,8 +25,8 @@ import { signout } from "#app/shared/services/auth";
              href="/saved"
              class={[active === "saved" && "is-active"]}>Saved</a>
           <span e:if={session.isLoggedIn()} class="site-user">{session.get("userName")}</span>
-          <button e:if={session.isLoggedIn()} class="is-ghost is-sm" onclick={() => signout()}>Sign out</button>
-          <a e:else href="/signin" class={["button is-sm", active === "signin" && "is-active"]}>Sign in</a>
+          <Button e:if={session.isLoggedIn()} variant="ghost" size="sm" onclick={() => signout()}>Sign out</Button>
+          <Button e:else href="/signin" size="sm" class={active === "signin" ? "is-active" : ""}>Sign in</Button>
         </nav>
       </div>
     </header>
@@ -39,5 +41,7 @@ import { signout } from "#app/shared/services/auth";
         <span>Listings update live as our agents post them.</span>
       </div>
     </footer>
+
+    <Toaster richColors />
   </div>
 </Layout>
