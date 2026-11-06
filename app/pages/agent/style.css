@@ -34,7 +34,6 @@ a.desk-stat:hover {
 }
 
 .desk-table-wrap {
-  overflow-x: auto;
   border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
 }
@@ -98,21 +97,16 @@ a.desk-stat:hover {
   width: 8.5rem;
 }
 
-.desk-status.is-active-status {
+.desk-status.is-active-status .native-select-control {
   border-color: color-mix(in oklab, var(--success) 45%, var(--rule));
 }
 
-.desk-status.is-pending-status {
+.desk-status.is-pending-status .native-select-control {
   border-color: color-mix(in oklab, var(--warning) 55%, var(--rule));
 }
 
-.desk-status.is-sold-status {
+.desk-status.is-sold-status .native-select-control {
   border-color: color-mix(in oklab, var(--danger) 45%, var(--rule));
-}
-
-.desk-flash {
-  font-size: var(--text-xs);
-  color: var(--success);
 }
 
 @media (max-width: 48rem) {

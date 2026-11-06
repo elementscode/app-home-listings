@@ -7,32 +7,32 @@ import { photoUrl } from "#app/shared/services/assets";
 import { AgentListing, setListingStatus } from "#app/shared/services/agent";
 import { Inquiry } from "#app/shared/services/inquiries";
 import { STATUSES, ListingStatus, money, dateLabel } from "#app/shared/services/catalog";
+import { Button } from "@elements/ui/button";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Table, TableHead, TableCell } from "@elements/ui/table";
+import { toast } from "@elements/ui/toast";
 
 interface Row {
   id: string;
   listing: AgentListing;
   saved: ListingStatus;
-  flash: string;
 }
 
 function toRows(listings: AgentListing[]): Row[] {
-  return listings.map((listing) => ({ id: listing.id, listing, saved: listing.status, flash: "" }));
+  return listings.map((listing) => ({ id: listing.id, listing, saved: listing.status }));
 }
 
 /** The select has already written the new status; this persists it, or puts the old one back. */
 function onStatus(row: Row) {
   let status = row.listing.status;
 
-  row.flash = "";
-
   try {
     setListingStatus(row.listing.id, status);
     row.saved = status;
-    row.flash = "Updated";
-    setTimeout(() => row.flash = "", 2000);
+    toast.success("Updated", { description: row.listing.address });
   } catch (err: any) {
     row.listing.status = row.saved;
-    row.flash = err.message;
+    toast.error(err.message, { description: row.listing.address });
   }
 }
 
@@ -58,7 +58,7 @@ function count(rows: Row[], status: ListingStatus): number {
             <p class="eyebrow">Agent desk</p>
             <h1 class="desk-title">Welcome back, {agentName.split(" ")[0]}</h1>
           </div>
-          <a class="button is-primary" href="/agent/listings/new">New listing</a>
+          <Button variant="primary" href="/agent/listings/new">New listing</Button>
         </div>
 
         <DeskNav active="listings" unread={inbox.filter((i) => !i.readAt).length} />
@@ -82,21 +82,21 @@ function count(rows: Row[], status: ListingStatus): number {
           </a>
         </div>
 
-        <div class="desk-table-wrap">
+        <Table label="My listings" class="desk-table-wrap">
           <table class="desk-table">
             <thead>
               <tr>
-                <th>Home</th>
-                <th>Price</th>
-                <th>Status</th>
-                <th>Inquiries</th>
-                <th>Listed</th>
-                <th></th>
+                <TableHead>Home</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Inquiries</TableHead>
+                <TableHead>Listed</TableHead>
+                <TableHead><span class="sr-only">Actions</span></TableHead>
               </tr>
             </thead>
             <tbody>
               <tr e:for={row of rows}>
-                <td>
+                <TableCell>
                   <a class="row desk-home" href={`/listings/${row.listing.id}`}>
                     <img e:if={row.listing.coverId}
                          src={photoUrl({ id: row.listing.coverId!, asset: row.listing.coverAsset, hash: row.listing.coverHash ?? "" })}
@@ -109,26 +109,24 @@ function count(rows: Row[], status: ListingStatus): number {
                       <small>{row.listing.neighborhood}</small>
                     </span>
                   </a>
-                </td>
-                <td class="desk-price">{money(row.listing.price)}</td>
-                <td>
-                  <div class="row is-sm">
-                    <select class={["is-sm desk-status", `is-${row.listing.status}-status`]}
-                            aria-label={`Status of ${row.listing.address}`}
-                            value={row.listing.status}
-                            onchange={() => onStatus(row)}>
-                      <option e:for={s of STATUSES} value={s.value}>{s.label}</option>
-                    </select>
-                    <span e:if={row.flash} class="desk-flash" role="status">{row.flash}</span>
-                  </div>
-                </td>
-                <td>{row.listing.inquiryCount}</td>
-                <td>{dateLabel(row.listing.listedAt)}</td>
-                <td><a class="button is-sm is-ghost" href={`/agent/listings/${row.listing.id}`}>Edit</a></td>
+                </TableCell>
+                <TableCell class="desk-price">{money(row.listing.price)}</TableCell>
+                <TableCell>
+                  <NativeSelect value={row.listing.status}
+                                size="sm"
+                                class={`desk-status is-${row.listing.status}-status`}
+                                attrs={{ "aria-label": `Status of ${row.listing.address}` }}
+                                onchange={() => onStatus(row)}>
+                    <option e:for={s of STATUSES} value={s.value}>{s.label}</option>
+                  </NativeSelect>
+                </TableCell>
+                <TableCell>{row.listing.inquiryCount}</TableCell>
+                <TableCell>{dateLabel(row.listing.listedAt)}</TableCell>
+                <TableCell><Button size="sm" variant="ghost" href={`/agent/listings/${row.listing.id}`}>Edit</Button></TableCell>
               </tr>
             </tbody>
           </table>
-        </div>
+        </Table>
       </div>
     </Layout>
   </body>

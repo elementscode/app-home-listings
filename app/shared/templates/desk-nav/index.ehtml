@@ -1,12 +1,16 @@
 import "./style.css";
+import { Tabs, TabsList, TabsTrigger } from "@elements/ui/tabs";
+import { Badge } from "@elements/ui/badge";
 
 <DeskNav (active: string, unread: number)>
-  <nav class="row desk-tabs" aria-label="Agent desk">
-    <a href="/agent" class={[active === "listings" && "is-active"]}>My listings</a>
-    <a href="/agent/inquiries" class={[active === "inquiries" && "is-active"]}>
-      <span>Inquiries</span>
-      <span e:if={unread > 0} class="count-badge">{unread}</span>
-    </a>
-    <a href="/agent/listings/new" class={[active === "new" && "is-active"]}>New listing</a>
-  </nav>
+  <Tabs value={active || null} class="desk-tabs">
+    <TabsList label="Agent desk">
+      <TabsTrigger value="listings" href="/agent">My listings</TabsTrigger>
+      <TabsTrigger value="inquiries" href="/agent/inquiries">
+        Inquiries
+        <Badge e:if={unread > 0} class="count-badge" attrs={{ "aria-label": `${unread} unread` }}>{unread}</Badge>
+      </TabsTrigger>
+      <TabsTrigger value="new" href="/agent/listings/new">New listing</TabsTrigger>
+    </TabsList>
+  </Tabs>
 </DeskNav>
