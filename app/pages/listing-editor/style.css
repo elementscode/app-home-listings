@@ -17,14 +17,13 @@
   margin: 0;
 }
 
+.editor-form > .is-full {
+  grid-column: 1 / -1;
+}
+
 .editor-actions {
   justify-content: flex-end;
   gap: var(--space-3);
-}
-
-.editor-saved {
-  font-size: var(--text-sm);
-  color: var(--success);
 }
 
 .editor-photos {
@@ -56,17 +55,7 @@
   background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
 }
 
-.editor-photo-tools button {
-  height: 1.75rem;
-  padding-inline: var(--space-2);
-  border: none;
-  background: rgb(255 255 255 / 0.92);
-  color: var(--neutral-900);
-  font-size: var(--text-2xs);
-  white-space: nowrap;
-}
-
-.editor-photo .pill {
+.editor-photo .badge {
   position: absolute;
   top: var(--space-1-5);
   left: var(--space-1-5);
@@ -87,15 +76,8 @@
   gap: var(--space-2);
 }
 
-.editor-oh-form .field:first-child {
-  grid-column: 1 / -1;
-}
-
-.editor-oh-form .field {
-  margin: 0;
-}
-
-.editor-oh-form button {
+.editor-oh-day,
+.editor-oh-wide {
   grid-column: 1 / -1;
 }
 
@@ -103,25 +85,4 @@
   .editor-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.page-listing-editor input[type="file"] {
-  width: 100%;
-  padding: var(--space-2);
-  border: 1px dashed var(--rule);
-  border-radius: var(--radius-md);
-  font: inherit;
-  font-size: var(--text-sm);
-  color: var(--ink-dim);
-}
-
-.page-listing-editor input[type="file"]::file-selector-button {
-  margin-right: var(--space-3);
-  padding: var(--space-1-5) var(--space-3);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-  background: var(--bg-elevated);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
 }
