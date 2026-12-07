@@ -1,14 +1,14 @@
-import { test, equal, assert, sql, session, AuthError, ForbiddenError } from "@elements/app";
+import { test, equal, assert, session, AuthError, ForbiddenError, db } from "@elements/app";
 import { signin, requireAgent, safeNext } from "./auth";
 import { makeUser, loginAs } from "#app/shared/testing/fixtures";
 
 test("auth", () => {
   test("signin", () => {
     // Cost 4 keeps this the one slow-ish test; the app writes cost 12.
-    sql(`
+    db.query`
       insert into users (email, passwordHash, name, role)
            values ('nia@test.dev', crypt('correct horse', genSalt('bf', 4)), 'Nia', 'agent')
-    `);
+    `;
 
     test("the right password logs in", () => {
       try {

@@ -1,4 +1,4 @@
-import { sql } from "@elements/app";
+import { db } from "@elements/app";
 
 export interface AlertMatch {
   savedSearchId: string;
@@ -12,7 +12,7 @@ export interface AlertMatch {
  * about each listing once. Only an active listing is announced.
  */
 export function claimMatches(listingId: string): AlertMatch[] {
-  return sql<AlertMatch>(`
+  return db.query<AlertMatch>`
     with matched as (
       select s.id, s.name, s.userId
         from savedSearches s
@@ -35,5 +35,5 @@ export function claimMatches(listingId: string): AlertMatch[] {
       from claimed c
       join matched m on m.id = c.savedSearchId
       join users u on u.id = m.userId
-  `).all();
+  `.all();
 }

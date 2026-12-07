@@ -1,4 +1,4 @@
-import { Request, Response, sql } from "@elements/app";
+import { Request, Response, db } from "@elements/app";
 
 interface PhotoBytes {
   contentType: string;
@@ -16,9 +16,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Uploaded listing photos. The hash in the URL makes them safe to cache forever. */
 export default function servePhoto(req: Request, res: Response) {
   let photo = UUID.test(req.params.id)
-    ? sql<PhotoBytes>(`
+    ? db.query<PhotoBytes>`
         select contentType, hash, data from photos where id = ${req.params.id} and data is not null
-      `).first()
+      `.first()
     : undefined;
 
   if (!photo || photo.hash !== req.params.hash) {

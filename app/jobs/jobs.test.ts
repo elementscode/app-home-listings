@@ -1,4 +1,4 @@
-import { test, equal, sql } from "@elements/app";
+import { test, equal, db } from "@elements/app";
 import { NotifySavedSearchesJob } from "./notify-saved-searches";
 import { SendInquiryJob } from "./send-inquiry";
 import { claimMatches } from "#app/shared/services/alerts";
@@ -45,7 +45,7 @@ test("jobs", () => {
 
     new NotifySavedSearchesJob({ listingId: id }).run();
 
-    equal(sql<{ n: number }>(`select count(*)::int as n from savedSearchMatches where listingId = ${id}`).firstOrThrow().n, 1);
+    equal(db.query<{ n: number }>`select count(*)::int as n from savedSearchMatches where listingId = ${id}`.firstOrThrow().n, 1);
   });
 
   test("the inquiry job emails the agent", () => {
@@ -54,7 +54,7 @@ test("jobs", () => {
 
     sendInquiry({ listingId: id, kind: "question", name: "Dana", email: "dana@example.com", phone: "", message: "Taxes?", preferredTime: "" });
 
-    let inquiryId = sql<{ id: string }>(`select id from inquiries where listingId = ${id}`).firstOrThrow().id;
+    let inquiryId = db.query<{ id: string }>`select id from inquiries where listingId = ${id}`.firstOrThrow().id;
 
     new SendInquiryJob({ inquiryId }).run();
   });

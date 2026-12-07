@@ -1,4 +1,4 @@
-import { sql, session, redirect, AuthError, ForbiddenError, SqlError } from "@elements/app";
+import { session, redirect, AuthError, ForbiddenError, SqlError, db } from "@elements/app";
 
 interface User {
   id: string;
@@ -46,11 +46,11 @@ export function signin(email: string, password: string, next: string) {
     throw new AuthError("Enter your email and password.");
   }
 
-  let user = sql<User>(`
+  let user = db.query<User>`
     select id, email, name, role from users
      where email = ${address}
        and passwordHash = crypt(${password}, passwordHash)
-  `).first();
+  `.first();
 
   if (!user) {
     throw new AuthError("That email and password do not match.");
@@ -77,18 +77,18 @@ export function signup(name: string, email: string, password: string, next: stri
     throw new AuthError(`Your password needs at least ${MIN_PASSWORD} characters.`);
   }
 
-  if (!sql(`select 1 from users where email = ${address}`).empty()) {
+  if (!db.query`select 1 from users where email = ${address}`.empty()) {
     throw new AuthError("That email already has an account. Sign in instead.");
   }
 
   let user: User;
 
   try {
-    user = sql<User>(`
+    user = db.query<User>`
       insert into users (email, passwordHash, name)
            values (${address}, crypt(${password}, genSalt('bf', 12)), ${display})
         returning id, email, name, role
-    `).firstOrThrow();
+    `.firstOrThrow();
   } catch (err) {
     if (err instanceof SqlError) {
       throw new AuthError("That email already has an account. Sign in instead.");
@@ -113,7 +113,7 @@ export function requireAgent(): string {
 
   let userId = session.getOrThrow("userId");
 
-  if (sql(`select 1 from users where id = ${userId} and role = 'agent'`).empty()) {
+  if (db.query`select 1 from users where id = ${userId} and role = 'agent'`.empty()) {
     throw new ForbiddenError("Agent access only.");
   }
 

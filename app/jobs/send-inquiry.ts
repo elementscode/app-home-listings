@@ -1,11 +1,11 @@
-import { Job, email, sql } from "@elements/app";
+import { Job, email, db } from "@elements/app";
 import InquiryReceivedEmail, { InquiryDetails } from "#app/emails/inquiry-received";
 
 export class SendInquiryJob extends Job<{ inquiryId: string }> {
   static maxAttempts = 5;
 
   run() {
-    let inquiry = sql<InquiryDetails & { agentEmail: string }>(`
+    let inquiry = db.query<InquiryDetails & { agentEmail: string }>`
       select i.kind,
              i.name,
              i.email,
@@ -21,7 +21,7 @@ export class SendInquiryJob extends Job<{ inquiryId: string }> {
         join listings l on l.id = i.listingId
         join users u on u.id = i.agentId
        where i.id = ${this.fields.inquiryId}
-    `).first();
+    `.first();
 
     if (!inquiry) {
       return;

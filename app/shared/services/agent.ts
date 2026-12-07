@@ -1,4 +1,4 @@
-import { File, ValidationError, NotFoundError, sql, tx } from "@elements/app";
+import { File, ValidationError, NotFoundError, db } from "@elements/app";
 import { NotifySavedSearchesJob } from "#app/jobs/notify-saved-searches";
 import { requireAgent } from "#app/shared/services/auth";
 import { touchListing } from "#app/shared/services/listings";
@@ -71,7 +71,7 @@ export function emptyListingForm(): ListingForm {
 }
 
 export function myListings(agentId: string): AgentListing[] {
-  return sql<AgentListing>(`
+  return db.query<AgentListing>`
     select l.id, l.status, l.address, l.neighborhood, l.price, l.beds, l.baths, l.listedAt,
            c.id as coverId, c.asset as coverAsset, c.hash as coverHash,
            (select count(*)::int from inquiries i where i.listingId = l.id) as inquiryCount
@@ -81,14 +81,14 @@ export function myListings(agentId: string): AgentListing[] {
       ) c on true
      where l.agentId = ${agentId}
      order by l.listedAt desc
-  `).all();
+  `.all();
 }
 
 /** The listing, if the agent owns it; a 404 otherwise, so ids do not leak. */
 export function ownedListing(id: string, agentId: string): { id: string; status: ListingStatus } {
-  let row = sql<{ id: string; status: ListingStatus }>(`
+  let row = db.query<{ id: string; status: ListingStatus }>`
     select id, status from listings where id = ${id} and agentId = ${agentId}
-  `).first();
+  `.first();
 
   if (!row) {
     throw new NotFoundError("That listing is not one of yours.");
@@ -196,15 +196,15 @@ function checkPhotos(files: File[]) {
 }
 
 function insertPhotos(listingId: string, files: File[]) {
-  let start = sql<{ n: number }>(`
+  let start = db.query<{ n: number }>`
     select coalesce(max(position) + 1, 0)::int as n from photos where listingId = ${listingId}
-  `).firstOrThrow().n;
+  `.firstOrThrow().n;
 
   files.forEach((f, i) => {
-    sql(`
+    db.query`
       insert into photos (listingId, position, contentType, data)
            values (${listingId}, ${start + i}, ${f.contentType}, ${f.data})
-    `);
+    `;
   });
 }
 
@@ -215,15 +215,15 @@ export function createListing(form: ListingForm): { id: string } {
 
   checkPhotos(form.photos);
 
-  return tx(() => {
-    let row = sql<{ id: string }>(`
+  return db.tx(() => {
+    let row = db.query<{ id: string }>`
       insert into listings (agentId, status, address, neighborhood, propertyType, price, beds, baths,
                             sqft, lotSqft, yearBuilt, headline, description, soldAt)
            values (${agentId}, ${p.status}, ${p.address}, ${p.neighborhood}, ${p.propertyType}, ${p.price},
                    ${p.beds}, ${p.baths}, ${p.sqft}, ${p.lotSqft}, ${p.yearBuilt}, ${p.headline},
                    ${p.description}, ${p.status === "sold" ? new Date() : null})
         returning id
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     if (form.photos.length > 0) {
       insertPhotos(row.id, form.photos);
@@ -244,8 +244,8 @@ export function updateListing(id: string, form: ListingForm) {
   let before = ownedListing(id, agentId);
   let p = parseListingForm(form);
 
-  tx(() => {
-    sql(`
+  db.tx(() => {
+    db.query`
       update listings
          set status = ${p.status},
              address = ${p.address},
@@ -261,7 +261,7 @@ export function updateListing(id: string, form: ListingForm) {
              description = ${p.description},
              soldAt = case when ${p.status} = 'sold' then coalesce(soldAt, now()) else null end
        where id = ${id}
-    `);
+    `;
 
     if (p.status === "active" && before.status !== "active") {
       new NotifySavedSearchesJob({ listingId: id }).schedule();
@@ -278,13 +278,13 @@ export function setListingStatus(id: string, status: ListingStatus) {
     throw new ValidationError("Pick a status.");
   }
 
-  tx(() => {
-    sql(`
+  db.tx(() => {
+    db.query`
       update listings
          set status = ${status},
              soldAt = case when ${status} = 'sold' then coalesce(soldAt, now()) else null end
        where id = ${id}
-    `);
+    `;
 
     if (status === "active" && before.status !== "active") {
       new NotifySavedSearchesJob({ listingId: id }).schedule();
@@ -293,17 +293,17 @@ export function setListingStatus(id: string, status: ListingStatus) {
 }
 
 export function editorPhotos(listingId: string): EditorPhoto[] {
-  return sql<EditorPhoto>(`
+  return db.query<EditorPhoto>`
     select id, asset, hash, position from photos where listingId = ${listingId} order by position, createdAt
-  `).all();
+  `.all();
 }
 
 export function editorOpenHouses(listingId: string): EditorOpenHouse[] {
-  return sql<EditorOpenHouse>(`
+  return db.query<EditorOpenHouse>`
     select id, startsAt, endsAt from openHouses
      where listingId = ${listingId} and endsAt > now()
      order by startsAt
-  `).all();
+  `.all();
 }
 
 /** @rpc */
@@ -313,7 +313,7 @@ export function addPhotos(listingId: string, files: File[]): EditorPhoto[] {
   ownedListing(listingId, agentId);
   checkPhotos(files);
 
-  tx(() => {
+  db.tx(() => {
     insertPhotos(listingId, files);
     touchListing(listingId);
   });
@@ -327,8 +327,8 @@ export function removePhoto(listingId: string, photoId: string): EditorPhoto[] {
 
   ownedListing(listingId, agentId);
 
-  tx(() => {
-    sql(`delete from photos where id = ${photoId} and listingId = ${listingId}`);
+  db.tx(() => {
+    db.query`delete from photos where id = ${photoId} and listingId = ${listingId}`;
     touchListing(listingId);
   });
 
@@ -341,12 +341,12 @@ export function makeCover(listingId: string, photoId: string): EditorPhoto[] {
 
   ownedListing(listingId, agentId);
 
-  tx(() => {
-    sql(`
+  db.tx(() => {
+    db.query`
       update photos
          set position = case when id = ${photoId} then 0 else position + 1 end
        where listingId = ${listingId}
-    `);
+    `;
     touchListing(listingId);
   });
 
@@ -367,13 +367,13 @@ export function addOpenHouse(listingId: string, day: string, start: string, end:
     throw new ValidationError("The open house has to end after it starts.");
   }
 
-  tx(() => {
-    sql(`
+  db.tx(() => {
+    db.query`
       insert into openHouses (listingId, startsAt, endsAt)
            values (${listingId},
                    (${day}::date + ${start}::time) at time zone ${TIME_ZONE},
                    (${day}::date + ${end}::time) at time zone ${TIME_ZONE})
-    `);
+    `;
     touchListing(listingId);
   });
 
@@ -386,8 +386,8 @@ export function removeOpenHouse(listingId: string, openHouseId: string): EditorO
 
   ownedListing(listingId, agentId);
 
-  tx(() => {
-    sql(`delete from openHouses where id = ${openHouseId} and listingId = ${listingId}`);
+  db.tx(() => {
+    db.query`delete from openHouses where id = ${openHouseId} and listingId = ${listingId}`;
     touchListing(listingId);
   });
 

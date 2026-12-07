@@ -1,4 +1,4 @@
-import { sql, session } from "@elements/app";
+import { session, db } from "@elements/app";
 
 export interface TestUser {
   id: string;
@@ -9,11 +9,11 @@ export interface TestUser {
 
 /** A user with a placeholder hash: tests sign in through the session, not bcrypt. */
 export function makeUser(role: "buyer" | "agent", name = role === "agent" ? "Ada Agent" : "Bo Buyer"): TestUser {
-  return sql<TestUser>(`
+  return db.query<TestUser>`
     insert into users (email, passwordHash, name, role)
          values (${`${role}.${crypto.randomUUID().slice(0, 8)}@test.dev`}, 'x', ${name}, ${role})
       returning id, name, email, role
-  `).firstOrThrow();
+  `.firstOrThrow();
 }
 
 export function loginAs(user: TestUser) {
@@ -32,7 +32,7 @@ export interface ListingSeed {
 }
 
 export function makeListing(agentId: string, seed: ListingSeed = {}): string {
-  let row = sql<{ id: string }>(`
+  let row = db.query<{ id: string }>`
     insert into listings (agentId, status, address, neighborhood, propertyType, price, beds, baths, sqft)
          values (${agentId},
                  ${seed.status ?? "active"},
@@ -44,9 +44,9 @@ export function makeListing(agentId: string, seed: ListingSeed = {}): string {
                  ${seed.baths ?? 2},
                  ${seed.sqft ?? 1500})
       returning id
-  `).firstOrThrow();
+  `.firstOrThrow();
 
-  sql(`insert into photos (listingId, position, asset) values (${row.id}, 0, 'exterior-01')`);
+  db.query`insert into photos (listingId, position, asset) values (${row.id}, 0, 'exterior-01')`;
 
   return row.id;
 }

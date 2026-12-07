@@ -1,4 +1,4 @@
-import { LiveTable, ForbiddenError, sql } from "@elements/app";
+import { LiveTable, ForbiddenError, sql, db } from "@elements/app";
 import { ListingCard } from "#app/shared/services/catalog";
 
 /**
@@ -10,7 +10,7 @@ import { ListingCard } from "#app/shared/services/catalog";
 export let listings: LiveTable<ListingCard> = new LiveTable<ListingCard>({
   table: "listings",
 
-  select: (partition, w) => sql<ListingCard>(`
+  select: (partition) => sql`
     select l.id,
            l.status,
            l.address,
@@ -34,9 +34,7 @@ export let listings: LiveTable<ListingCard> = new LiveTable<ListingCard>({
       left join lateral (
         select id, asset, hash from photos where listingId = l.id order by position, createdAt limit 1
       ) c on true
-     where ${w.keyset("l")}
-     order by ${w.order("l")} ${w.page()}
-  `),
+  `,
 
   insert: () => {
     throw new ForbiddenError();
@@ -53,5 +51,5 @@ export let listings: LiveTable<ListingCard> = new LiveTable<ListingCard>({
 
 /** Touch the listing so its trigger rebroadcasts it, after a photo or open-house change. */
 export function touchListing(id: string) {
-  sql(`update listings set updatedAt = now() where id = ${id}`);
+  db.query`update listings set updatedAt = now() where id = ${id}`;
 }

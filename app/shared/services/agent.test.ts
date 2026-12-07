@@ -1,4 +1,4 @@
-import { test, equal, assert, sql, File, ValidationError, ForbiddenError, NotFoundError } from "@elements/app";
+import { test, equal, assert, File, ValidationError, ForbiddenError, NotFoundError, db } from "@elements/app";
 import {
   createListing,
   updateListing,
@@ -50,12 +50,12 @@ test("agent listings", async () => {
     loginAs(agent);
 
     let { id } = createListing(form());
-    let row = sql<{ price: number; baths: number; status: string }>(`select price, baths, status from listings where id = ${id}`).firstOrThrow();
+    let row = db.query<{ price: number; baths: number; status: string }>`select price, baths, status from listings where id = ${id}`.firstOrThrow();
 
     equal(row.price, 725000);
     equal(row.baths, 2.5);
     equal(row.status, "active");
-    equal(sql<{ n: number }>(`select count(*)::int as n from photos where listingId = ${id}`).firstOrThrow().n, 2);
+    equal(db.query<{ n: number }>`select count(*)::int as n from photos where listingId = ${id}`.firstOrThrow().n, 2);
 
     let card = [...listings.view()].find((l) => l.id === id);
 
@@ -63,7 +63,7 @@ test("agent listings", async () => {
     equal(card?.photoCount, 2);
     assert(card?.coverHash !== null, "the cover is an uploaded photo");
 
-    let jobs = sql<{ n: number }>(`select count(*)::int as n from elements.jobs where path like '%notify-saved-searches%'`).firstOrThrow().n;
+    let jobs = db.query<{ n: number }>`select count(*)::int as n from elements.jobs where path like '%notify-saved-searches%'`.firstOrThrow().n;
 
     assert(jobs >= 1, "publishing queues the saved-search alert");
   });
@@ -99,10 +99,10 @@ test("agent listings", async () => {
 
     loginAs(agent);
     setListingStatus(id, "sold");
-    equal(sql<{ sold: boolean }>(`select soldAt is not null as sold from listings where id = ${id}`).firstOrThrow().sold, true);
+    equal(db.query<{ sold: boolean }>`select soldAt is not null as sold from listings where id = ${id}`.firstOrThrow().sold, true);
 
     setListingStatus(id, "active");
-    equal(sql<{ sold: boolean }>(`select soldAt is not null as sold from listings where id = ${id}`).firstOrThrow().sold, false);
+    equal(db.query<{ sold: boolean }>`select soldAt is not null as sold from listings where id = ${id}`.firstOrThrow().sold, false);
 
     loginAs(makeUser("agent"));
     assert(await thrown(() => setListingStatus(id, "pending")) instanceof NotFoundError, "another agent cannot touch it");

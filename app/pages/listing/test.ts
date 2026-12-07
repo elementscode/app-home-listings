@@ -1,4 +1,4 @@
-import { test, equal, assert, sql, NotFoundError } from "@elements/app";
+import { test, equal, assert, NotFoundError, db } from "@elements/app";
 import { makeUser, makeListing } from "#app/shared/testing/fixtures";
 import route from "./index";
 
@@ -10,9 +10,9 @@ test("listing page", () => {
   let agent = makeUser("agent", "Ada Agent");
   let id = makeListing(agent.id, { address: "12 Gallery Lane" });
 
-  sql(`insert into photos (listingId, position, asset) values (${id}, 1, 'kitchen-1')`);
-  sql(`insert into openHouses (listingId, startsAt, endsAt) values (${id}, now() + interval '1 day', now() + interval '1 day 2 hours')`);
-  sql(`insert into openHouses (listingId, startsAt, endsAt) values (${id}, now() - interval '2 days', now() - interval '2 days' + interval '2 hours')`);
+  db.query`insert into photos (listingId, position, asset) values (${id}, 1, 'kitchen-1')`;
+  db.query`insert into openHouses (listingId, startsAt, endsAt) values (${id}, now() + interval '1 day', now() + interval '1 day 2 hours')`;
+  db.query`insert into openHouses (listingId, startsAt, endsAt) values (${id}, now() - interval '2 days', now() - interval '2 days' + interval '2 hours')`;
 
   test("carries the gallery, the upcoming open houses and the agent", () => {
     let attrs = open(id);

@@ -1,4 +1,4 @@
-import { test, equal, assert, sql, ValidationError, NotFoundError } from "@elements/app";
+import { test, equal, assert, ValidationError, NotFoundError, db } from "@elements/app";
 import { sendInquiry, markInquiryRead, unreadCount, inquiries } from "./inquiries";
 import { makeUser, makeListing, loginAs } from "#app/shared/testing/fixtures";
 
@@ -21,18 +21,18 @@ test("inquiries", () => {
 
     equal(result.agentName, "Nora Test");
 
-    let row = sql<{ agentId: string; email: string; kind: string }>(`
+    let row = db.query<{ agentId: string; email: string; kind: string }>`
       select agentId, email, kind from inquiries where listingId = ${listingId}
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     equal(row.agentId, agent.id);
     equal(row.email, "dana@example.com");
     equal(row.kind, "showing");
     equal(unreadCount(agent.id), 1);
 
-    let jobs = sql<{ n: number }>(`
+    let jobs = db.query<{ n: number }>`
       select count(*)::int as n from elements.jobs where path like '%send-inquiry%'
-    `).firstOrThrow().n;
+    `.firstOrThrow().n;
 
     assert(jobs >= 1, `expected a queued SendInquiryJob, found ${jobs}`);
   });
@@ -69,7 +69,7 @@ test("inquiries", () => {
   test("only the listing agent can mark an inquiry read", () => {
     sendInquiry(form);
 
-    let id = sql<{ id: string }>(`select id from inquiries where listingId = ${listingId}`).firstOrThrow().id;
+    let id = db.query<{ id: string }>`select id from inquiries where listingId = ${listingId}`.firstOrThrow().id;
 
     loginAs(makeUser("agent"));
     markInquiryRead(id, true);

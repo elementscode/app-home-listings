@@ -1,4 +1,4 @@
-import { test, equal, sql } from "@elements/app";
+import { test, equal, db } from "@elements/app";
 import { makeUser, makeListing } from "#app/shared/testing/fixtures";
 import servePhoto from "./photos";
 
@@ -14,11 +14,11 @@ function response() {
 
 test("photo route", () => {
   let listingId = makeListing(makeUser("agent").id);
-  let photo = sql<{ id: string; hash: string }>(`
+  let photo = db.query<{ id: string; hash: string }>`
     insert into photos (listingId, position, contentType, data)
          values (${listingId}, 1, 'image/jpeg', ${new Uint8Array([1, 2, 3])})
       returning id, hash
-  `).firstOrThrow();
+  `.firstOrThrow();
 
   test("serves the bytes with an immutable cache header", () => {
     let res = response();

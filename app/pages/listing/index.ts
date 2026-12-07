@@ -1,4 +1,4 @@
-import { Request, Response, sql, NotFoundError } from "@elements/app";
+import { Request, Response, NotFoundError, db } from "@elements/app";
 import { favoriteIds } from "#app/shared/services/favorites";
 import html, { ListingDetail, Photo, OpenHouse, Agent } from "./template";
 
@@ -9,30 +9,30 @@ export default function route(req: Request, res: Response) {
     throw new NotFoundError("That listing is no longer on the market.");
   }
 
-  let listing = sql<ListingDetail>(`
+  let listing = db.query<ListingDetail>`
     select id, status, address, neighborhood, propertyType, price, beds, baths, sqft, lotSqft,
            yearBuilt, headline, description, listedAt, soldAt, agentId
       from listings
      where id = ${req.params.id}
-  `).first();
+  `.first();
 
   if (!listing) {
     throw new NotFoundError("That listing is no longer on the market.");
   }
 
-  let photos = sql<Photo>(`
+  let photos = db.query<Photo>`
     select id, asset, hash from photos where listingId = ${listing.id} order by position, createdAt
-  `).all();
+  `.all();
 
-  let openHouses = sql<OpenHouse>(`
+  let openHouses = db.query<OpenHouse>`
     select id, startsAt, endsAt from openHouses
      where listingId = ${listing.id} and endsAt > now()
      order by startsAt
-  `).all();
+  `.all();
 
-  let agent = sql<Agent>(`
+  let agent = db.query<Agent>`
     select id, name, email, phone, title, bio, photo from users where id = ${listing.agentId}
-  `).firstOrThrow();
+  `.firstOrThrow();
 
   return new html({
     listing,

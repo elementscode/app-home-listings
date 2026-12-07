@@ -1,4 +1,4 @@
-import { Request, Response, NotFoundError, sql } from "@elements/app";
+import { Request, Response, NotFoundError, db } from "@elements/app";
 import { requireAgent } from "#app/shared/services/auth";
 import {
   ListingForm,
@@ -26,18 +26,18 @@ export default function route(req: Request, res: Response) {
 
   let listing = ownedListing(req.params.id, agentId);
 
-  let row = sql<Omit<ListingForm, "photos" | "price" | "beds" | "baths" | "sqft" | "lotSqft" | "yearBuilt"> & {
+  let row = db.query<Omit<ListingForm, "photos" | "price" | "beds" | "baths" | "sqft" | "lotSqft" | "yearBuilt"> & {
     price: number;
     beds: number;
     baths: number;
     sqft: number;
     lotSqft: number | null;
     yearBuilt: number | null;
-  }>(`
+  }>`
     select status, address, neighborhood, propertyType, price, beds, baths, sqft, lotSqft, yearBuilt,
            headline, description
       from listings where id = ${listing.id}
-  `).firstOrThrow();
+  `.firstOrThrow();
 
   let str = (v: number | null) => (v === null ? "" : String(v));
 

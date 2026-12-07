@@ -1,4 +1,4 @@
-import { test, equal, assert, sql, AuthError } from "@elements/app";
+import { test, equal, assert, AuthError, db } from "@elements/app";
 import { toggleFavorite, saveSearch, savedSearches, deleteSavedSearch } from "./favorites";
 import { emptyFilters } from "./catalog";
 import { makeUser, makeListing, loginAs } from "#app/shared/testing/fixtures";
@@ -49,6 +49,6 @@ test("favorites", () => {
     loginAs(makeUser("buyer"));
     deleteSavedSearch(s.id);
 
-    equal(sql<{ n: number }>(`select count(*)::int as n from savedSearches where id = ${s.id}`).firstOrThrow().n, 1);
+    equal(db.query<{ n: number }>`select count(*)::int as n from savedSearches where id = ${s.id}`.firstOrThrow().n, 1);
   });
 });

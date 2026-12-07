@@ -1,4 +1,4 @@
-import { LiveTable, ForbiddenError, ValidationError, sql, session, tx } from "@elements/app";
+import { LiveTable, ForbiddenError, ValidationError, sql, session, db } from "@elements/app";
 import { SendInquiryJob } from "#app/jobs/send-inquiry";
 import { requireAgent } from "#app/shared/services/auth";
 
@@ -37,7 +37,7 @@ export interface Inquiry {
 export let inquiries: LiveTable<Inquiry> = new LiveTable<Inquiry>({
   table: "inquiries",
 
-  select: ({ agentId }, w) => sql<Inquiry>(`
+  select: ({ agentId }) => sql`
     select i.id,
            i.agentId,
            i.listingId,
@@ -52,9 +52,8 @@ export let inquiries: LiveTable<Inquiry> = new LiveTable<Inquiry>({
            i.createdAt
       from inquiries i
       join listings l on l.id = i.listingId
-     where i.agentId = ${agentId} and ${w.keyset("i")}
-     order by ${w.order("i")} ${w.page()}
-  `),
+     where i.agentId = ${agentId}
+  `,
 
   insert: () => {
     throw new ForbiddenError();
@@ -95,16 +94,16 @@ export function sendInquiry(form: InquiryForm): { agentName: string } {
     throw new ValidationError(errors);
   }
 
-  let listing = sql<{ id: string; agentId: string; agentName: string }>(`
+  let listing = db.query<{ id: string; agentId: string; agentName: string }>`
     select l.id, l.agentId, u.name as agentName
       from listings l join users u on u.id = l.agentId
      where l.id = ${form.listingId}
-  `).firstOrThrow("That listing is no longer available.");
+  `.firstOrThrow("That listing is no longer available.");
 
   let kind: InquiryKind = form.kind === "showing" ? "showing" : "question";
 
-  tx(() => {
-    let row = sql<{ id: string }>(`
+  db.tx(() => {
+    let row = db.query<{ id: string }>`
       insert into inquiries (listingId, agentId, kind, name, email, phone, message, preferredTime)
            values (${listing.id},
                    ${listing.agentId},
@@ -115,7 +114,7 @@ export function sendInquiry(form: InquiryForm): { agentName: string } {
                    ${form.message.trim()},
                    ${form.preferredTime.trim()})
         returning id
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     new SendInquiryJob({ inquiryId: row.id }).schedule();
   });
@@ -127,15 +126,15 @@ export function sendInquiry(form: InquiryForm): { agentName: string } {
 export function markInquiryRead(id: string, read: boolean) {
   let agentId = requireAgent();
 
-  sql(`
+  db.query`
     update inquiries
        set readAt = ${read ? new Date() : null}
      where id = ${id} and agentId = ${agentId}
-  `);
+  `;
 }
 
 export function unreadCount(agentId: string): number {
-  return sql<{ n: number }>(`
+  return db.query<{ n: number }>`
     select count(*)::int as n from inquiries where agentId = ${agentId} and readAt is null
-  `).firstOrThrow().n;
+  `.firstOrThrow().n;
 }
