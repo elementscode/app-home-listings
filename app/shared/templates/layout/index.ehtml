@@ -37,7 +37,7 @@ import { Toaster } from "@elements/ui/toast";
 
     <footer class="site-footer">
       <div class="page-shell cluster site-footer-inner">
-        <span>Home Listings · 118 Market Square, Old Town · (555) 201-4400</span>
+        <span>Old Town Realty · 118 Market Square, Old Town · (555) 201-4400</span>
         <span>Listings update live as our agents post them.</span>
       </div>
     </footer>

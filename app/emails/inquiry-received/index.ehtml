@@ -52,7 +52,7 @@ export interface InquiryDetails {
       <p><a href={`/listings/${inquiry.listingId}`}>View the listing</a></p>
 
       <div class="email-footer">
-        <p>Home Listings · 118 Market Square, Old Town</p>
+        <p>Old Town Realty · 118 Market Square, Old Town</p>
       </div>
     </div>
   </body>

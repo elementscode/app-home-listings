@@ -11,15 +11,15 @@ export const MIN_PASSWORD = 8;
 
 /** The agent accounts the seed creates, shown on the sign-in page. */
 export const DEMO_AGENTS = [
-  { name: "Nora Whitfield", email: "nora@keystoop.test" },
-  { name: "Marcus Bell", email: "marcus@keystoop.test" },
-  { name: "Maya Torres", email: "maya@keystoop.test" },
+  { name: "Nora Whitfield", email: "nora@example.com" },
+  { name: "Marcus Bell", email: "marcus@example.com" },
+  { name: "Maya Torres", email: "maya@example.com" },
 ];
 
 /** A buyer the seed creates, with saved homes and saved searches. */
 export const DEMO_BUYER = { name: "Sam Rivera", email: "sam.rivera@example.com" };
 
-export const DEMO_PASSWORD = "keystoop";
+export const DEMO_PASSWORD = "demo";
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();

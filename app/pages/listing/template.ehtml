@@ -338,7 +338,7 @@ function onFavorite(fav: Fav, listingId: string, details: ChangeDetails) {
                   <div class="stack is-xs">
                     <p class="eyebrow">Listing agent</p>
                     <h3 class="agent-name">{agent.name}</h3>
-                    <span e:if={agent.title} class="agent-meta">{agent.title}, Home Listings</span>
+                    <span e:if={agent.title} class="agent-meta">{agent.title}, Old Town Realty</span>
                   </div>
                 </div>
 

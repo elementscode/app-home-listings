@@ -43,7 +43,7 @@ export interface MatchedListing {
       <p><a class="cta" href={`/listings/${listing.id}`}>See the listing</a></p>
 
       <div class="email-footer">
-        <p>Home Listings · 118 Market Square, Old Town</p>
+        <p>Old Town Realty · 118 Market Square, Old Town</p>
         <p>You get these because you saved a search. <a href="/saved">Manage saved searches</a></p>
       </div>
     </div>
