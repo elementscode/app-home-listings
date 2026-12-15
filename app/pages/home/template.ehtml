@@ -83,8 +83,8 @@ function heading(count: number, filters: Filters): string {
   private save: SaveState = { status: "idle" as SaveState["status"], error: "" },
 )>
   <head>
-    <title>Keystoop Realty · Homes for sale</title>
-    <meta name="description" content="Search homes for sale from Keystoop Realty, a local brokerage.">
+    <title>Home Listings · Homes for sale</title>
+    <meta name="description" content="Search homes for sale from Home Listings, a local brokerage.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>
@@ -92,7 +92,7 @@ function heading(count: number, filters: Filters): string {
       <section class="search-hero">
         <div class="page-shell stack is-lg">
           <div class="stack is-sm">
-            <p class="eyebrow">Keystoop Realty</p>
+            <p class="eyebrow">Home Listings</p>
             <h1>Find your front steps.</h1>
             <p class="lede">Homes for sale in eight neighborhoods, listed by the agents who live in them.</p>
           </div>

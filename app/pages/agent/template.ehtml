@@ -47,7 +47,7 @@ function count(rows: Row[], status: ListingStatus): number {
   private rows: Row[] = toRows(initial),
 )>
   <head>
-    <title>Agent desk · Keystoop Realty</title>
+    <title>Agent desk · Home Listings</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

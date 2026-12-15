@@ -1,0 +1,72 @@
+{
+  "base": "http://localhost:4125",
+  "out": "/Users/cmather/elements/projects/demos/_shots/home-listings",
+  "debugPort": 9425,
+  "steps": [
+    {
+      "goto": "/signin"
+    },
+    {
+      "wait": 800
+    },
+    {
+      "type": "input[name=email]",
+      "text": "nora@keystoop.test"
+    },
+    {
+      "type": "input[name=password]",
+      "text": "keystoop"
+    },
+    {
+      "click": "button[type=submit]"
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "shot": "search",
+      "settle": 1500,
+      "scrollY": 480
+    },
+    {
+      "eval": "location.href = document.querySelector('a[href^=\"/listings/\"]').href"
+    },
+    {
+      "wait": 3000
+    },
+    {
+      "wait": 1200
+    },
+    {
+      "shot": "listing",
+      "settle": 1500,
+      "scrollY": 330
+    },
+    {
+      "goto": "/agent"
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "shot": "desk",
+      "settle": 1500
+    },
+    {
+      "goto": "/agent/inquiries"
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "shot": "inquiries",
+      "settle": 1500
+    }
+  ]
+}

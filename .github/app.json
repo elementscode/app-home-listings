@@ -1,0 +1,86 @@
+{
+  "app": "keystoop",
+  "slug": "home-listings",
+  "name": "Home Listings",
+  "kind": "home listings site",
+  "lede": "An open source home listings site for a local real estate brokerage, with a searchable page of homes for sale, photo galleries, saved searches and an agent desk. You customize the home listings site with your AI agent as your brokerage's needs change.",
+  "features": [
+    {
+      "title": "Home search",
+      "text": "Filter homes for sale by price, beds, baths, home type and neighborhood, or switch to recently sold homes. A new listing appears on every open search page."
+    },
+    {
+      "title": "Listing pages",
+      "text": "Each home has a photo gallery, its price and facts, a description, open house times and its listing agent."
+    },
+    {
+      "title": "Saved homes and searches",
+      "text": "A signed-in buyer hearts homes to find them again on the Saved page, and saves a search by name."
+    },
+    {
+      "title": "Inquiries",
+      "text": "A buyer asks a question or requests a showing from a listing page. The inquiry appears on the listing agent's desk and the agent receives an email."
+    },
+    {
+      "title": "Agent desk",
+      "text": "An agent sees their listings with price, status, inquiry count and listing date, and changes a listing's status from the table."
+    },
+    {
+      "title": "Listing editor",
+      "text": "An agent creates and edits listings, uploads photos, picks the cover photo and adds open house times."
+    }
+  ],
+  "shots": [
+    {
+      "key": "search",
+      "label": "Search",
+      "text": "Homes for sale as photo cards with price, beds, baths and open house time."
+    },
+    {
+      "key": "listing",
+      "label": "Listing",
+      "text": "One home with its photo, price, facts and description. The right column has the listing agent and the inquiry form."
+    },
+    {
+      "key": "desk",
+      "label": "Agent desk",
+      "text": "An agent's listings with price, status, inquiry count and listing date, above a count of active, pending and sold homes."
+    },
+    {
+      "key": "inquiries",
+      "label": "Inquiries",
+      "text": "Questions and showing requests from buyers, each with the home, contact details and a Reply button."
+    }
+  ],
+  "requests": [
+    "Add a mortgage calculator to each listing page that uses the listing's price.",
+    "Show the homes on a map on the search page, with a pin for each listing.",
+    "Let a buyer book a showing for a time slot that the agent has marked as open."
+  ],
+  "parts": [
+    {
+      "title": "Live tables",
+      "text": "Listings and inquiries update on every open search page and agent desk when an agent adds or changes them."
+    },
+    {
+      "title": "Sign-in and sessions",
+      "text": "Buyer and agent accounts, with the agent desk and the listing editor limited to agents."
+    },
+    {
+      "title": "Jobs",
+      "text": "A background job sends each inquiry email, and another sends the saved search email when a new listing matches."
+    },
+    {
+      "title": "Email",
+      "text": "The inquiry email to the listing agent and the new match email to a buyer."
+    },
+    {
+      "title": "RPC functions",
+      "text": "The browser calls server functions directly to save a home, save a search, send an inquiry and edit a listing."
+    },
+    {
+      "title": "File uploads",
+      "text": "An agent uploads photos for a listing from the listing editor."
+    }
+  ]
+}

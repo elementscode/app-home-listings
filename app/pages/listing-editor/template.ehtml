@@ -134,7 +134,7 @@ function fieldError(editor: Editor, key: keyof ListingForm): string {
   private oh: OpenHousePanel = { items: openHouses, day: "", start: "13:00", end: "15:00", error: "" },
 )>
   <head>
-    <title>{listingId ? `Edit ${initial.address}` : "New listing"} · Keystoop Realty</title>
+    <title>{listingId ? `Edit ${initial.address}` : "New listing"} · Home Listings</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

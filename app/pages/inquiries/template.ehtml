@@ -43,7 +43,7 @@ function replyLink(i: Inquiry): string {
   private state: InboxState = { show: "all" as Show },
 )>
   <head>
-    <title>Inquiries · Keystoop Realty</title>
+    <title>Inquiries · Home Listings</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

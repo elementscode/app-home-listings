@@ -180,7 +180,7 @@ function onFavorite(fav: Fav, listingId: string, details: ChangeDetails) {
   },
 )>
   <head>
-    <title>{listing.address} · {money(listing.price)} · Keystoop Realty</title>
+    <title>{listing.address} · {money(listing.price)} · Home Listings</title>
     <meta name="description" content={listing.headline}>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
@@ -338,7 +338,7 @@ function onFavorite(fav: Fav, listingId: string, details: ChangeDetails) {
                   <div class="stack is-xs">
                     <p class="eyebrow">Listing agent</p>
                     <h3 class="agent-name">{agent.name}</h3>
-                    <span e:if={agent.title} class="agent-meta">{agent.title}, Keystoop Realty</span>
+                    <span e:if={agent.title} class="agent-meta">{agent.title}, Home Listings</span>
                   </div>
                 </div>
 

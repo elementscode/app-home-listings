@@ -30,7 +30,7 @@ function onDelete(searches: Searches, s: SavedSearch) {
   private saved: Searches = { items: searches },
 )>
   <head>
-    <title>Saved · Keystoop Realty</title>
+    <title>Saved · Home Listings</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>
